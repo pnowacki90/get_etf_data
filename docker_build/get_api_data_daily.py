@@ -11,9 +11,9 @@ logging.basicConfig(filename='/usr/local/files/etf_api.log', level=logging.INFO,
 
 def get_historical_data(etf_ticker, yesterday):
     api_token = ""
-    url = f'https://eodhd.com/api/eod/' + etf_ticker + '?from=' + yesterday + '&to=' + yesterday + '&period=d&api_token=' + api_token + '&fmt=json'
-    data = requests.get(url).json()
+    url = f"https://eodhd.com/api/eod/{etf_ticker}"
     logger.info("Fetching data from EODHD API for %s.", etf_ticker)
+    data = requests.get(url, params={"from": yesterday, "to": yesterday, "period": "d", "api_token": api_token, "fmt": "json"}).json()
     if (len(data) == 0):
         print("Yesterdays data for " + etf_ticker + " was empty. Exiting...")
         logger.warning("Yesterdays data is missing from EODHD API. Exiting...")
@@ -26,8 +26,8 @@ def get_historical_data(etf_ticker, yesterday):
 
 def insert_historical_data(etf_ticker, historical_data):
     sql = "INSERT INTO beta (ticker, day, open_price, high_price, low_price, close_price) VALUES (%s, %s, %s, %s, %s, %s)"
-    config = load_config()
     logger.info("Loading DB connection config.")
+    config = load_config()
     try:
         with  psycopg2.connect(**config) as conn:
             with  conn.cursor() as cur:
